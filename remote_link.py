@@ -44,12 +44,14 @@ def exchange(message,cancel,timeout):
         except (ValueError,OSError):
             pass
     io=threading.Thread(target=transfer,daemon=True)
-    deadline=time.monotonic()+timeout
+    deadline=None if timeout is None else time.monotonic()+timeout
     try:
         io.start()
         while io.is_alive():
-            if cancel.is_set() or time.monotonic()>=deadline:
-                raise codex.Unavailable("Server2 已取消或超时，不会自动重复请求。")
+            if cancel.is_set():
+                raise codex.Unavailable("Server2 请求已取消。")
+            if deadline is not None and time.monotonic()>=deadline:
+                raise codex.Unavailable(f"Server2 连接等待 {timeout} 秒超时，回复未确认，未自动重试。")
             io.join(.15)
         if (proc.wait(timeout=6) or not reply or not isinstance(reply[0],dict)
                 or reply[0].get("protocol")!=1):
@@ -92,7 +94,7 @@ def request(engine,prompt,model,effort,cancel,planning=False,images=None):
     if engine not in MODELS or not model.startswith({"codex":"gpt-","agy":"gemini-","claude":"claude-"}[engine]) or effort not in (*codex.LEVELS,"default"):
         raise codex.Unavailable("Server2 不支持当前名片的模型与档位。")
     result=exchange(dict(op="turn",engine=engine,prompt=prompt,model=model,
-                         effort=effort,planning=planning),cancel,395)
+                         effort=effort,planning=planning),cancel,None)
     if not isinstance(result,dict) or not isinstance(result.get("text"),str) or not isinstance(result.get("usage"),dict):
         raise codex.Unavailable("Server2 回复格式异常，已暂停。")
     usage={k:int(result["usage"].get(k,0)) for k in ("input_tokens","output_tokens","cached_input_tokens")}

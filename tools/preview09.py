@@ -71,7 +71,7 @@ class Sample(team.Room):
     def snapshot(self,pid="",seen=""):
         s=super().snapshot(pid,seen)
         if "rev" in s:
-            s.update(demo=True,mobile_access=False,model_discovery=1,desktop=False,release="0.9.2",resident=False)
+            s.update(demo=True,mobile_access=False,model_discovery=1,desktop=False,release="0.9.3",resident=False)
         return s
 
 
@@ -111,16 +111,14 @@ if __name__=="__main__":
         # Use only the preview port, no tunnel and no persistent session.
         with ThreadingHTTPServer(("127.0.0.1",8811),Demo) as browser:
             browser.api=room.phone_api
-            for server in (browser,desk):
-                threading.Thread(target=server.serve_forever,daemon=True).start()
-            print("Offline demo (fictional replies, 6 minutes). Ctrl+C to quit.",flush=True)
+            threading.Thread(target=browser.serve_forever,daemon=True).start()
+            print("Offline demo (fictional replies). Keep this terminal open. Ctrl+C to quit.",flush=True)
             print("Desktop http://127.0.0.1:8812/#chat/"+room.current,flush=True)
             print("Mobile layout, same computer only http://127.0.0.1:8811/",flush=True)
             try:
-                time.sleep(360)
+                desk.serve_forever()
             except KeyboardInterrupt:
                 pass
             finally:
-                desk.shutdown()
                 browser.shutdown()
                 room.close()

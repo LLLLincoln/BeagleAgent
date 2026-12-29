@@ -194,6 +194,13 @@ def new_project(form,models):
     return p
 
 
+def block_job(p,job,reason):
+    """Keep every pending failure visible, in queue order, even when replies race."""
+    job["failure"]=reason
+    reasons=[member_name(p,j["role"])+" · "+j["failure"] for j in p["queue"] if j.get("failure")]
+    p.update(paused=True,issue=" ｜ ".join(reasons))
+
+
 def on_result(p,job,stance,text,usage):
     r,task=job["role"],job["task"]
     actual_model=usage.get("actual_model")
@@ -450,6 +457,8 @@ class Room:
             p["paused"]=True
             return
         if action=="resume" and p["paused"]:
+            for job in p["queue"]:
+                job.pop("failure",None)
             p.update(paused=False,issue="")
             return
         require(not p["paused"],"请先恢复讨论。")
@@ -539,7 +548,7 @@ class Room:
                 elif pref["effort"] not in collab.choices(self.info,pref.get("engine","local")).get(pref["model"],[]):
                     reason="所选模型或档位已不在该 CLI 目录中，未切换到其他渠道。请重新检测后选择。"
                 if reason:
-                    p.update(paused=True,issue=member_name(p,r)+" · "+reason)
+                    block_job(p,job,reason)
                     if self.archive:
                         self.archive.enqueue("blocked",p)
                     break
@@ -613,7 +622,7 @@ class Room:
                 self._schedule()
                 return
             if error:
-                p.update(paused=True,issue=member_name(p,job["role"])+" · "+error)
+                block_job(p,job,error)
             else:
                 p["queue"].remove(job)
                 meter=self.meter[job["role"]]

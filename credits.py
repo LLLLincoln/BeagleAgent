@@ -5,6 +5,7 @@ import json
 import re
 import socket
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 from decimal import Decimal
 from codex_link import Unavailable
@@ -88,31 +89,45 @@ def inspect_models(key):
         conn.close()
 
 
+@contextmanager
+def response_wait(conn,cancel):
+    """After the request has been sent, only cancellation ends a healthy wait."""
+    stream=conn.sock
+    stream.settimeout(None)
+    if cancel is None:
+        yield
+        return
+    if cancel.is_set():
+        raise Unavailable("已停止该次发言。")
+    finished=threading.Event()
+    def interrupt_read():
+        while not finished.wait(.1):
+            if cancel.is_set():
+                try:
+                    stream.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                return
+    threading.Thread(target=interrupt_read,daemon=True).start()
+    try:
+        yield
+    finally:
+        finished.set()
+
+
 def post(key,body,cancel):
     # No redirects, environment endpoints, telemetry, implicit retries or tool access.
     conn=http.client.HTTPSConnection("api.openai.com",timeout=12)
-    finished=threading.Event()
     try:
         conn.connect()
-        stream=conn.sock
-        stream.settimeout(180)
         if cancel.is_set():
             raise Unavailable("已停止该次发言。")
-        def interrupt_read():
-            while not finished.wait(.1):
-                if cancel.is_set():
-                    try:
-                        stream.shutdown(socket.SHUT_RDWR)
-                    except OSError:
-                        pass
-                    return
-        threading.Thread(target=interrupt_read,daemon=True).start()
         conn.request("POST","/v1/responses",json.dumps(body,ensure_ascii=False).encode(),
             {"Authorization":"Bearer "+key,"Content-Type":"application/json","Cache-Control":"no-store"})
-        res=conn.getresponse()
-        return res.status,json.loads(res.read(4*1024*1024))
+        with response_wait(conn,cancel):
+            res=conn.getresponse()
+            return res.status,json.loads(res.read(4*1024*1024))
     finally:
-        finished.set()
         conn.close()
 
 

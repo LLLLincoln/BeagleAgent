@@ -1,11 +1,29 @@
 """Safety defaults of the distributable edition. No SSH, CLI or HTTP required."""
 import os
+from pathlib import Path
+import re
 import unittest
 from unittest.mock import patch
 
 import archive
 import host_config
 from server2 import launcher
+
+
+class PublicPreviewTests(unittest.TestCase):
+    def test_preview_links_work_without_a_local_server(self):
+        root=Path(__file__).resolve().parent
+        readme=(root/"README.md").read_text("utf-8")
+        links=re.findall(r"\]\(([^)]+)\)",readme)
+        self.assertFalse(any(link.startswith(("http://127.0.0.1","http://localhost")) for link in links))
+        for mode in ("desktop","mobile"):
+            self.assertIn("https://llllincoln.github.io/BeagleAgent/#"+mode,links)
+        page=(root/"docs/index.html").read_text("utf-8")
+        self.assertIn("connect-src 'none'",page)
+        self.assertIn('href="#mobile"',page)
+        self.assertIn('href="#desktop"',page)
+        for asset in re.findall(r'(?:src|href)="\./([^"]+)"',page):
+            self.assertTrue((root/"docs"/asset).is_file(),asset)
 
 
 class PublicConfigTests(unittest.TestCase):

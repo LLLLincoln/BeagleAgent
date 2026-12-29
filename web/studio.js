@@ -640,9 +640,12 @@ function settings(){
  const head=state.credits?`<div class="service spread"><div><b>OpenAI API 额度</b><div class="hint">${state.credits.active?"优先使用赠额 · 不足时回到订阅":esc(state.credits.reason)+" · 使用订阅"}</div></div>${btn("grant",state.credits.configured?"管理额度":"填写 API Key","lock","secondary")}</div>
  ${state.drive?`<div class="service spread"><div><b>Google Drive</b><div class="hint">新建会话 · 含单聊、群聊和科研课题</div></div>${btn("drive",state.drive.state==="ready"&&!state.drive.problem?"查看目录":driveLabel(),"folder","secondary")}</div>`:""}
  <div class="service spread"><div><b>日志与会话</b><div class="hint">${state.standalone?"本机内存运行，仅已校验的云端记录可跨设备读取":state.archive.state==="memory"?"仅当前进程，退出后不保留":p?.storage==="drive"?"Server2 已保存 · Google Drive 自动备份":"Server2 · ~/.local/share/beagleagent/workspace.sqlite3"}</div></div>${tag(archiveLabel(),state.archive.state==="ready"&&!state.archive.pending&&!state.drive?.pending&&!state.drive?.problem?"good":"warn")}</div>`:""
+ const waitConfirmed=state.standalone||state.max_turn_seconds===null
+ const waitInfo=waitConfirmed?"工作台不限制单次思考时间，仍可随时停止或打断。模型服务自身的限制仍适用。":"当前服务器未确认无限时设置。请检查服务器端版本，更新后重启空闲服务。"
  const expanded=new Set([...dialog.querySelectorAll(".modelInventory[open]")].map(el=>el.dataset.provider))
  const scroll=dialog.scrollTop
- popup("连接与设置",head+phoneSettings()+notificationSettings()+'<div class="service spread"><div><b>自定义模型服务</b><div class="hint">Kimi、DeepSeek 或兼容接口 · '+(state.info.external?.ready?"已连接 "+Object.keys(state.info.external.labels).length+" 项":"默认关闭")+'</div></div>'+btn("providers","管理连接","plus","secondary")+'</div><section id="modelInventory"><h3>Windows 本机</h3>'+inventoryDetails("Codex CLI · ChatGPT",state.info,"codex")+inventoryDetails("Antigravity CLI · Google",state.info.agy,"agy")+
+ const waitRow='<div class="service spread"><div><b>等待模型回复</b><div class="hint">'+waitInfo+'</div></div>'+tag(waitConfirmed?"不限时":"待确认",waitConfirmed?"good":"warn")+'</div>'
+ popup("连接与设置",head+waitRow+phoneSettings()+notificationSettings()+'<div class="service spread"><div><b>自定义模型服务</b><div class="hint">Kimi、DeepSeek 或兼容接口 · '+(state.info.external?.ready?"已连接 "+Object.keys(state.info.external.labels).length+" 项":"默认关闭")+'</div></div>'+btn("providers","管理连接","plus","secondary")+'</div><section id="modelInventory"><h3>Windows 本机</h3>'+inventoryDetails("Codex CLI · ChatGPT",state.info,"codex")+inventoryDetails("Antigravity CLI · Google",state.info.agy,"agy")+
  (engines.length?'<h3>Server2 · SSH</h3>'+engines.map(([k,v])=>inventoryDetails(routes[k],v,k)).join("")+
  '<p>Server2 的 Claude 使用 Claude Code 订阅，Antigravity 只提供 Gemini。模型别名会随服务商变化。</p>':"")+
  '<p>展开查看模型和推理档位。启动时及每 15 分钟刷新目录，已有会话保留原选择。发言下方的“回报”来自 CLI 或 API，缺少回报时仅显示请求值。</p></section>'+
@@ -1002,7 +1005,7 @@ function privacy(ids,cards){
 function bar(){
  const badge=(name,v)=>`<button data-do="settings" class="provider" title="${name} 登录状态">${dot(v?"good":"warn")}${name}</button>`
  $("bar").innerHTML=`<div class="barSide">
-  ${tool("side","切换侧栏","side")}<img class="logo" src="/beagle.svg" alt=""><span class="brand">${state.demo?"离线演示 · 模拟回复":"BeagleAgent"}</span><span class="ver">${esc(state.direct_vision&&window.Shots?(uiVersion||"0.9.2"):state.screenshots&&window.Shots?"0.9.1":state.mobile_access||state.release==="0.9"?"0.9":state.notifications?"0.8.2":state.model_discovery?"0.8.1":state.release||"0.5")}</span>
+  ${tool("side","切换侧栏","side")}<img class="logo" src="/beagle.svg" alt=""><span class="brand">${state.demo?"离线演示 · 模拟回复":"BeagleAgent"}</span><span class="ver">${esc(state.direct_vision&&window.Shots?(uiVersion||"0.9.3"):state.screenshots&&window.Shots?"0.9.1":state.mobile_access||state.release==="0.9"?"0.9":state.notifications?"0.8.2":state.model_discovery?"0.8.1":state.release||"0.5")}</span>
   <div class="row crumb">${tool("back","上一会话","back",false,disabled(cursor===0))}${tool("forward","下一会话","next",false,disabled(cursor===historyIds.length-1))}
   <span class="divider"></span>${p?modeName(p):"本机工作台"}${svg("next")}<span class="cut">${esc(p?.title||"新会话")}</span></div></div>
   <div class="barSide">${badge("Codex",state.info.ready)}${badge("Antigravity",state.info.agy?.ready)}
@@ -1088,7 +1091,7 @@ function banner(){
  }
  if(!p)return
  const n=p.queue.length
- const controls=p.stage==="done"?"":p.paused?btn("resume","继续","play","secondary small"):n?tool("pause","暂停当前会话","pause"):""
+ const controls=p.stage==="done"?"":p.paused?btn("resume",p.queue.some(j=>j.failure)?"继续未完成项":"继续","play","secondary small"):n?tool("pause","暂停当前会话","pause"):""
  const stop=p.stage==="chat"&&n?tool("stop","停止本轮并取消待发消息","stop"):""
  const info=p.paused?(p.issue||"已暂停"):isResearch()?
    (p.stage==="discuss"?p.queue[0]?.task||"正在讨论":status(p)):n?window.Shots?.progress?.(p,members().length)||p.queue.map(j=>who(j.role)).join("、")+" 正在处理":modeName(p)+" · "+members().length+" 位成员"
@@ -1159,8 +1162,12 @@ function transcript(id){
  p.messages.forEach((m,index)=>{
    if(all||m.role===id||(m.role==="me"&&(m.targets||[]).includes(id)))body+=message(m,index)
  })
- if(!p.paused){
-   for(const j of p.queue.filter(j=>all||j.role===id))body+=`<div class="row processing">${dot(j.running?"live":"muted")}${esc(who(j.role))} · ${esc(j.task)}${j.running?"中…":"排队中"}${j.running&&j.started?`<span class="mono" data-started="${j.started}"></span>`:""}</div>`
+ for(const j of p.queue.filter(j=>all||j.role===id)){
+   if(j.failure){
+     body+=`<div class="row processing warn">${dot("warn")}<span>${esc(who(j.role))} · ${esc(j.task)} · ${esc(j.failure)}</span></div>`
+   }else if(!p.paused||j.running){
+     body+=`<div class="row processing">${dot(j.running?"live":"muted")}${esc(who(j.role))} · ${esc(j.task)}${j.running?"中…":"排队中"}${j.running&&j.started?`<span class="mono" data-started="${j.started}"></span>`:""}</div>`
+   }
  }
  return body
 }

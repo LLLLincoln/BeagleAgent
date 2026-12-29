@@ -86,11 +86,15 @@ class Windows:
                      model=model,effort=effort,planning=planning,**scope))
             self.jobs[ident]=job
         try:
-            deadline=time.monotonic()+420
+            # Liveness comes from desktop polls, independently of model latency.
             while not job["done"].wait(.15):
-                if cancel.is_set() or not self.online() or time.monotonic()>deadline:
-                    break
+                if cancel.is_set():
+                    raise codex_link.Unavailable("Windows 调用已取消。")
+                if not self.online():
+                    raise codex_link.Unavailable("Windows 已离线，未确认回复，请重连后再继续。")
             result=job.get("result")
+            if not result and not self.online():
+                raise codex_link.Unavailable("Windows 已断开，未确认回复，请重连后再继续。")
             if not result or result.get("error"):
                 raise codex_link.Unavailable((result or {}).get("error") or
                     "Windows 发言未确认，已暂停以避免重复调用。请在重新连接后确认。")
@@ -245,6 +249,7 @@ class Hub:
         r=self.room
         with r.lock:
             return dict(release=self.release,service=self.session,uptime=int(time.monotonic()-self.born),
+                        max_turn_seconds=None,
                         desktop=self.desktop.online(),archive=r.archive.info(),
                         drive=r.drive.view(),sessions=len(r.projects),
                         legacy=sum(p.get("storage")!="drive" for p in r.projects.values()),
@@ -312,6 +317,7 @@ class Hub:
             raise ValueError("操作不受支持。")
         if not result.get("unchanged"):
             result.update(release=self.release,resident=True,desktop=self.desktop.online(),service=self.session,
+                            max_turn_seconds=None,
                             model_discovery=1,mobile_access=bool(self.phone),
                             notifications=self.notifications.view() if self.notifications else None)
         return result

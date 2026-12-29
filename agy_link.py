@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import time
 
-from codex_link import HIDDEN,ROOT,LEVELS,Unavailable,ram_workspace,system_env,reported
+from codex_link import HIDDEN,ROOT,LEVELS,Unavailable,ram_workspace,system_env,reported,timed_out
 from agy_vision import native_vision
 
 
@@ -138,7 +138,7 @@ def parse_response(code,out,err):
                      cached_input_tokens=int(usage.get("cache_read_tokens") or 0))
 
 
-def request(prompt,model,effort,cancel,timeout=360,planning=False,images=None):
+def request(prompt,model,effort,cancel,timeout=None,planning=False,images=None):
     exe=binary()
     with ram_workspace() as folder:
         env=environment(folder)
@@ -151,11 +151,13 @@ def request(prompt,model,effort,cancel,timeout=360,planning=False,images=None):
         body=(json.dumps({"event":"user","message":{"content":prompt}},ensure_ascii=False)+"\n").encode()
         proc=subprocess.Popen(args,cwd=ROOT,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE,creationflags=HIDDEN)
-        end=time.monotonic()+timeout
+        end=None if timeout is None else time.monotonic()+timeout
         try:
             while True:
-                if cancel.is_set() or time.monotonic()>=end:
-                    raise Unavailable("Antigravity 评审暂停或已超时，未自动重试。")
+                if cancel.is_set():
+                    raise Unavailable("本次评审已取消。")
+                if end is not None and time.monotonic()>=end:
+                    raise timed_out(timeout)
                 try:
                     out,err=proc.communicate(body,timeout=.5)
                     break

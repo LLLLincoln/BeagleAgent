@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11141a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>BeagleAgent · 在线演示</title>
+  <link rel="icon" href="./beagle.svg">
+  <link rel="stylesheet" href="./preview.css">
+  <script src="./preview.js" defer></script>
+</head>
+<body>
+  <header class="site">
+    <a class="brand" href="https://github.com/LLLLincoln/BeagleAgent"><img src="./beagle.svg" alt="" width="36" height="36">BeagleAgent</a>
+    <nav class="mode" aria-label="选择预览设备">
+      <a href="#desktop" id="desktop"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>桌面</a>
+      <a href="#mobile" id="mobile"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>手机</a>
+    </nav>
+    <a class="download" href="https://github.com/LLLLincoln/BeagleAgent/releases/latest">下载 Windows 版 ↗</a>
+  </header>
+  <noscript>打开浏览器的 JavaScript 功能，即可体验虚构群聊。也可以在上方下载桌面版。</noscript>
+  <main id="desk">
+    <div class="toolbar">
+      <div><span class="status"></span>自由讨论<span class="slash">/</span><strong>预测误差</strong></div>
+      <button class="ghost" data-action="reset" aria-label="重新演示"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>重来</button>
+    </div>
+    <nav class="tabs" aria-label="工作台">
+      <button data-view="chat">群聊</button>
+      <button data-view="team">成员与额度</button>
+      <button data-view="review">审核<span id="badge"></span></button>
+    </nav>
+    <div class="panes">
+      <aside id="team">
+        <h2>会话成员 <span>3</span></h2>
+        <div id="people"></div>
+        <p class="note">角色、额度和回复均为模拟数据。点击成员可查看个人发言。</p>
+      </aside>
+      <section id="chat" aria-label="群聊">
+        <div class="chatHeading"><strong id="thread">群聊</strong><button id="clearFilter" data-action="clear" hidden>查看全部</button><span id="progress" role="status"></span></div>
+        <div id="feed" tabindex="0" role="log" aria-label="讨论记录"></div>
+        <div class="controls"><div id="actions"></div><p class="disclaimer">固定案例演示 · 不调用模型 · 刷新即重置</p></div>
+      </section>
+      <aside id="review">
+        <h2>讨论进度</h2>
+        <ol id="steps"></ol>
+        <h2>研究者审核</h2>
+        <div id="decision"></div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

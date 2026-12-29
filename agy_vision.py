@@ -115,7 +115,7 @@ def protocol(send,read,folder,prompt,images,model,effort,planning,cancel):
     return answer,usage
 
 
-def native_vision(exe,folder,env,prompt,images,model,effort,cancel,planning=False,timeout=350):
+def native_vision(exe,folder,env,prompt,images,model,effort,cancel,planning=False,timeout=None):
     """folder is a private RAM workspace. Never start OAuth or accept API credentials."""
     if cancel.is_set():
         raise Unavailable("已取消读图。")
@@ -127,13 +127,16 @@ def native_vision(exe,folder,env,prompt,images,model,effort,cancel,planning=Fals
     args=[exe,"acp","--stdio","--disable-telemetry","--include-default-customizations=false",
           "--log-file",str(folder/"runtime.log"),"--process-per-session"]
     stopped=threading.Event()
+    expired=threading.Event()
     with subprocess.Popen(args,cwd=codex_link.ROOT if os.name=="nt" else folder,env=env,
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
             creationflags=codex_link.HIDDEN) as proc:
-        deadline=time.monotonic()+timeout
+        deadline=None if timeout is None else time.monotonic()+timeout
         def watch():
             while not stopped.wait(.2):
-                if cancel.is_set() or time.monotonic()>deadline:
+                if cancel.is_set() or (deadline is not None and time.monotonic()>deadline):
+                    if not cancel.is_set():
+                        expired.set()
                     if proc.poll() is None:
                         proc.terminate()
                     return
@@ -144,7 +147,13 @@ def native_vision(exe,folder,env,prompt,images,model,effort,cancel,planning=Fals
         watchdog.start()
         try:
             return protocol(send,lambda:proc.stdout.readline(2*1024*1024),folder,prompt,images,model,effort,planning,cancel)
-        except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        except (Unavailable,OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
+            if cancel.is_set():
+                raise Unavailable("已取消读图。") from None
+            if expired.is_set():
+                raise codex_link.timed_out(timeout) from None
+            if isinstance(exc,Unavailable):
+                raise
             raise Unavailable(FAILED) from None
         finally:
             stopped.set()

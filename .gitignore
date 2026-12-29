@@ -8,6 +8,11 @@
 !/SECURITY.md
 !/docs/*.md
 !/docs/demo.png
+!/docs/index.html
+!/docs/preview.css
+!/docs/preview.js
+!/docs/beagle.svg
+!/docs/.nojekyll
 !/*.py
 !/*.pyw
 !/beagleagent.ps1

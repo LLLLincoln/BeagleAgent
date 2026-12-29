@@ -6,9 +6,15 @@
 
 **[下载 Windows x64 单文件版](https://github.com/LLLLincoln/BeagleAgent/releases/latest/download/BeagleAgent-Windows-x64.exe)**　·　[发布说明和校验值](https://github.com/LLLLincoln/BeagleAgent/releases/latest)　·　[从源码启动](#从源码启动)　·　[MIT](LICENSE)
 
+**免安装体验**　[桌面演示](https://llllincoln.github.io/BeagleAgent/#desktop)　·　[手机排版预览](https://llllincoln.github.io/BeagleAgent/#mobile)
+
+两个页面都可以直接在浏览器中打开。用模拟的预测误差案例体验独立发言、互评、打断和审核。演示只在当前页面运行，不连接真实模型或个人工作台。
+
 ![离线演示中，左侧是成员和额度，中间是群聊，右侧分屏查看两位评审的观点](docs/demo.png)
 
-*图为内置离线演示，显示的是虚构数据。BeagleAgent 0.9.2 采用中文界面，支持单用户自托管。*
+*图为内置离线演示，显示的是虚构数据。BeagleAgent 采用中文界面，支持单用户自托管。*
+
+**v0.9.3 更新**　所有推理档位的单次文字和读图请求都取消了工作台的固定时限。多位成员同时出错时可分别查看原因，点击「继续未完成项」可保留已完成的答复。使用自托管服务时，请[一并更新服务器](docs/SERVER.md#更新已有服务)。
 
 | 你想怎样使用 | 从这里开始 |
 | --- | --- |
@@ -42,6 +48,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\BeagleAgent-Windows-x64.exe
 
 ### 从源码启动
 
+只想试看界面，可以直接打开 [桌面演示](https://llllincoln.github.io/BeagleAgent/#desktop) 或 [手机排版预览](https://llllincoln.github.io/BeagleAgent/#mobile)。下列步骤用于在自己的电脑运行完整的离线演示。
+
 准备 Python 3.11 或更高版本。下文在 Windows PowerShell 中使用 `python`，如果系统只有 `py` 或 `python3`，相应替换即可。也可以在 GitHub 选择 **Code → Download ZIP**，解压后直接进入含 `beagleagent.py` 的目录。
 
 ```powershell
@@ -50,7 +58,9 @@ cd BeagleAgent
 python -X utf8 -B tools/preview09.py
 ```
 
-用同一台电脑打开 [桌面演示](http://127.0.0.1:8812/) 或 [手机排版预览](http://127.0.0.1:8811/)。桌面端选择“离线演示 · 预测误差”。可以发一条消息观察三位成员的回复，也可以切换面板。演示中的回复、图片和额度均为虚构样例，运行 6 分钟后退出。按 `Ctrl+C` 可提前关闭。演示无需账户、服务器、密钥或模型调用。
+保持终端打开，复制它打印的地址到**运行脚本的电脑**上的浏览器。桌面演示使用 `http://127.0.0.1:8812/`，手机布局使用 `http://127.0.0.1:8811/`。这些地址只在本机生效，在手机上输入会指向手机自身。
+
+桌面端选择「离线演示 · 预测误差」，发一条消息观察三位成员的回复。演示中的回复、图片和额度均为虚构样例。按 `Ctrl+C` 退出。想在手机上进入自己的真实群聊，请使用[扫码续聊](docs/SERVER.md)。
 
 ## 接入真实模型
 
@@ -94,7 +104,7 @@ agy login --status
 python -X utf8 -B beagleagent.py ui --local --port 8795 --open
 ```
 
-浏览器会打开 [本机工作台](http://127.0.0.1:8795/)。保持终端运行。`--local` 强制使用本机调度器。首次使用无需 SSH、Google Drive 或 API Key。
+启动成功后浏览器会打开本机工作台 `http://127.0.0.1:8795/`。保持终端运行。`--local` 强制使用本机调度器。首次使用无需 SSH、Google Drive 或 API Key。
 
 **本机模式默认只在内存里保留会话。** 关闭网页后可以重新打开同一地址。退出工作台会清空还没备份的本机会话。希望保留记录时，请在新建会话前先[连接自己的 Drive](docs/RECOVERY.md)。单文件版运行时会临时解压程序组件，BeagleAgent 不在 Windows 写聊天日志。
 
@@ -144,7 +154,8 @@ python -X utf8 -B beagleagent.py tui --port 8795
 | 启动器报告端口占用 | 检查是否已开工作台。也可在 PowerShell 运行 `.\BeagleAgent-Windows-x64.exe --local --port 8895`，改用其他空闲端口 |
 | 想让模型回答自己的问题 | 退出离线演示，配置好自己的 CLI 或接口后选择「本机工作台」。演示中的回复和额度是模拟的 |
 | 没有可选模型 | 确认 CLI 可执行文件位于启动终端的 `PATH`、已用订阅登录、模型目录可读，再在设置里重新检测。只有 `codex.cmd` 时需要提供可用的 `codex.exe` |
-| 某个成员迟迟不回复 | 首轮要等所有成员完成。检查成员卡的设备、调用状态和暂停提示。某位成员出错时整组可能暂停。确认原因后再继续，重试可能消耗额度 |
+| 某个成员迟迟不回复 | 「连接与设置 → 等待模型回复」可核对是否不限时。计时器显示已等待时长。首轮要等所有成员完成，可手动停止或打断。断线、进程退出和服务商限制仍可能中断回复 |
+| 多个成员报错 | 查看每位成员下方的原因。其他已发出的请求仍可完成。修复后点「继续未完成项」。工作台不会因为等待时间长而自动重发，手动重试可能再次消耗额度 |
 | 三位成员都回了却没有汇总 | 检查本轮是否显示“点名回复”。希望完整讨论时直接发普通文字 |
 | 关机后还有成员等待 | 只有服务器角色可以独立运行。需要本机 CLI 或本机接口的步骤会等桌面重新连接 |
 | 换机后看不到历史 | 检查登录的 Google 账号、OAuth 应用和备份状态。不要勾选初始化新空间，先尝试离线恢复 |

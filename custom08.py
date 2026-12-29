@@ -4,6 +4,7 @@ import json
 import re
 import secrets
 import threading
+from contextlib import nullcontext
 from urllib.parse import urlsplit
 
 import credits
@@ -67,20 +68,23 @@ class Providers:
             self.providers[secrets.token_hex(6)]=row
 
     @staticmethod
-    def _request(row,suffix,payload=None):
+    def _request(row,suffix,payload=None,cancel=None):
         dest=row["url"]
         kind=http.client.HTTPSConnection if dest.scheme=="https" else http.client.HTTPConnection
-        conn=kind(dest.hostname,dest.port,timeout=120 if payload else 18)
+        conn=kind(dest.hostname,dest.port,timeout=18)
         try:
             headers={"Content-Type":"application/json","Accept":"application/json"}
             if row["secret"]:
                 headers["Authorization"]="Bearer "+row["secret"]
-            conn.request("POST" if payload else "GET",dest.path+suffix,
-                         json.dumps(payload,ensure_ascii=False).encode() if payload else None,headers)
-            reply=conn.getresponse()
-            if reply.status!=200:
-                raise ValueError
-            return json.loads(reply.read(2*1024*1024))
+            if cancel is not None and cancel.is_set():
+                raise Unavailable("已停止该次发言。")
+            conn.request("POST" if payload is not None else "GET",dest.path+suffix,
+                         json.dumps(payload,ensure_ascii=False).encode() if payload is not None else None,headers)
+            with credits.response_wait(conn,cancel) if payload is not None else nullcontext():
+                reply=conn.getresponse()
+                if reply.status!=200:
+                    raise ValueError
+                return json.loads(reply.read(2*1024*1024))
         finally:
             conn.close()
 
@@ -112,7 +116,7 @@ class Providers:
         try:
             if cancel.is_set() or credits.SECRET.search(prompt):
                 raise ValueError
-            data=self._request(row,"/chat/completions",body)
+            data=self._request(row,"/chat/completions",body,cancel=cancel)
             message=data["choices"][0]["message"]
             text=message["content"].strip()
             if (cancel.is_set() or not text or len(text)>24000 or message.get("tool_calls") or message.get("function_call")

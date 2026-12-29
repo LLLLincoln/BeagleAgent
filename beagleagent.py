@@ -1,4 +1,4 @@
-"""BeagleAgent 0.9.2. Desktop entry point using the Python standard library."""
+"""BeagleAgent 0.9.3. Desktop entry point using the Python standard library."""
 import sys
 sys.dont_write_bytecode = True
 import argparse
@@ -289,7 +289,7 @@ def run_server(server,address,open_ui,on_ready):
     worker.start()
     try:
         if sys.stdout:
-            print(f"BeagleAgent 0.9.2  ->  {address}   (Ctrl+C to stop)",flush=True)
+            print(f"BeagleAgent 0.9.3  ->  {address}   (Ctrl+C to stop)",flush=True)
         if on_ready:
             on_ready(server,address)
         if open_ui:

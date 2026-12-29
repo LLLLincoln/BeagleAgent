@@ -12,7 +12,7 @@ import webbrowser
 import beagleagent
 import host_config
 
-VERSION = "0.9.2"
+VERSION = "0.9.3"
 GUIDE = "https://github.com/LLLLincoln/BeagleAgent"
 MODES = {
     "demo": ("离线演示", "三位模拟成员讨论同一个问题，无需账号", 8812),

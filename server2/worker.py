@@ -270,9 +270,9 @@ def run_turn(engine,model,effort,planning,prompt,stop,images=None):
             raise codex.Unavailable("已取消。")
         proc=subprocess.Popen(args,cwd=work,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE,start_new_session=True)
-        deadline=time.monotonic()+350
         try:
-            while not stop.is_set() and time.monotonic()<deadline:
+            # Short communicate intervals only check for an explicit interruption.
+            while not stop.is_set():
                 try:
                     out,err=proc.communicate(data,timeout=.4)
                     if engine=="claude":
@@ -286,7 +286,7 @@ def run_turn(engine,model,effort,planning,prompt,stop,images=None):
                     return {"text":raw,"usage":usage}
                 except subprocess.TimeoutExpired:
                     data=None
-            raise codex.Unavailable("服务器讨论被中止或超时。")
+            raise codex.Unavailable("服务器讨论已取消。")
         finally:
             if proc.poll() is None:
                 try:

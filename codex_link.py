@@ -23,6 +23,10 @@ class Unavailable(Exception):
     """Only display-safe explanations, never raw stderr or session data."""
 
 
+def timed_out(seconds):
+    return Unavailable(f"等待 {seconds:g} 秒超时，已停止本次调用，未自动重试。")
+
+
 def system_env():
     # Pass only the required OS settings. No API keys, endpoints, enclosing
     # agent sessions, approval overrides, debug logging or caller credentials.
@@ -223,7 +227,7 @@ def parse_response(code,stdout,stderr):
     return messages[-1].strip(),dict(meta,**{k:int(usage.get(k,0) or 0) for k in ("input_tokens","output_tokens","cached_input_tokens")})
 
 
-def request(prompt,model,effort,cancel,timeout=300,planning=False,images=None):
+def request(prompt,model,effort,cancel,timeout=None,planning=False,images=None):
     if effort not in (_live or catalog()).get(model,[]):
         raise Unavailable("所选模型或推理档位未出现在本机 CLI 目录中。")
     exe=account()
@@ -239,12 +243,15 @@ def request(prompt,model,effort,cancel,timeout=300,planning=False,images=None):
                                   stderr=subprocess.PIPE,creationflags=HIDDEN)
         except OSError:
             raise Unavailable("无法启动本机 Codex CLI。") from None
-        end=time.monotonic()+timeout
+        # Ordinary turns have no wall-clock deadline. Diagnostics may opt into one.
+        end=None if timeout is None else time.monotonic()+timeout
         data=prompt.encode("utf-8")
         try:
             while True:
-                if cancel.is_set() or time.monotonic()>=end:
-                    raise Unavailable("讨论已取消或超时，未自动重试。")
+                if cancel.is_set():
+                    raise Unavailable("本次讨论已取消。")
+                if end is not None and time.monotonic()>=end:
+                    raise timed_out(timeout)
                 try:
                     out,err=proc.communicate(data,timeout=.45)
                     break
