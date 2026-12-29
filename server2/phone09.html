@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101419"><title>BeagleAgent · 随身工作台</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/phone.css">
+<link rel="stylesheet" href="/shots.css"><script src="/shots.js" defer></script>
+<script src="/phone.js" defer></script></head>
+<body>
+<div id="gate" role="status"><b>BeagleAgent</b><p>正在连接原会话…</p></div>
+<main id="app" hidden>
+ <header>
+  <div class="mast"><div class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M7 9 3 18q-1 5 5 4m17-13 4 9q1 5-5 4M7 12Q9 4 16 5q7-1 9 7l-1 9q-1 6-8 6t-8-6zM12 14h.2m7.8 0h.2M14 19h4l-2 2z"/></svg></div>
+   <div class="grow"><div class="status"><i></i><span id="network">Server2</span></div><h1 id="title"></h1></div>
+   <button data-action="details" id="tools" aria-label="连接与设备">•••</button></div>
+  <nav><button data-action="tab" data-key="chat">讨论</button><button data-action="tab" data-key="members" id="people">成员与额度</button><button data-action="tab" data-key="review" id="review">审核</button></nav>
+ </header>
+ <div id="feed"><section id="content"></section></div>
+ <button id="latest" data-action="latest" hidden>↓ 新消息</button>
+ <div id="feedback" role="status" hidden></div>
+ <footer id="footer">
+  <div id="progress"></div>
+  <div id="composer">
+   <div id="mentions"></div>
+   <div class="box" data-shots="phone">
+    <div class="shotStrip"></div>
+    <textarea id="draft" rows="2" maxlength="6000" spellcheck="false" autocomplete="off" aria-label="群内消息" placeholder="输入消息，或 @ 成员…"></textarea>
+    <div class="line"><span id="addImage"></span><span class="grow" id="hint">发到原群聊</span><button data-action="interrupt" id="correct" hidden>打断并发送</button><button id="send" class="primary" data-action="say">发送 ↑</button></div>
+   </div>
+  </div>
+ </footer>
+</main>
+<dialog id="dialog"><h2 id="question"></h2><p id="explain"></p><textarea id="note" rows="4" maxlength="2000" placeholder="本轮需要如何修订？" hidden></textarea><div class="line"><button data-action="cancel">取消</button><button data-action="confirm" class="primary" id="confirm">确认</button></div></dialog>
+</body></html>

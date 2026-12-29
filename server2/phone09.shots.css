@@ -1,0 +1,18 @@
+.shotStrip{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.shotStrip:not(:empty){padding:4px 2px 9px}
+.shotStrip small,.shotSource{font-size:11px;line-height:1.5;color:#9daec7;flex:1 1 100px}
+.shotThumb{height:56px;width:74px;position:relative}
+.shotThumb button,.box .shotThumb button{display:block;border:0;padding:0;min-height:0;background:transparent;cursor:pointer}
+.shotThumb img{display:block;width:74px;height:56px;object-fit:contain;border-radius:6px;background:#11151b;outline:1px solid #435473}
+.shotThumb [data-remove-shot],.box .shotThumb [data-remove-shot]{position:absolute;right:-5px;top:-5px;width:22px;height:22px;line-height:19px;border-radius:50%;background:#2a3549;color:white;box-shadow:0 1px 4px #0008;font-size:16px}
+.shotAdd svg,.box .shotAdd svg{vertical-align:-3px;margin-right:4px}
+.box .shotAdd,.composer button.shotAdd{white-space:nowrap;color:#b5caff;flex:none}
+.box .shotAdd{padding:5px 7px;background:transparent;border:0}
+.shotOver{outline:2px solid #729ef7;outline-offset:2px}
+.message button.shotView,article button.shotView{display:inline-block;margin:6px 6px 2px 0;color:#bdd3ff;border:1px solid #364b69;background:#1b273b;border-radius:7px;font-size:12px;line-height:1.5;padding:5px 10px;cursor:zoom-in}
+dialog.shotViewer{background:#101319;color:#eef2ff;width:fit-content;max-width:96vw;max-height:94vh;border-radius:10px;overflow:auto;padding:0;border:1px solid #404755}
+dialog.shotViewer::backdrop{background:#020409d9}
+.shotViewer img{display:block;max-height:90vh;max-width:94vw;width:auto;cursor:zoom-in}
+.shotViewer img.actual{max-width:none;max-height:none;cursor:zoom-out}
+.shotViewer button{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;color:white;background:#1c2638;border:1px solid #58657c;border-radius:20px;padding:7px 15px;cursor:pointer}
+@media(max-width:420px){.box .line:has(#correct:not([hidden])) #hint{display:none}.box .line:has(#correct:not([hidden])){justify-content:space-between}}

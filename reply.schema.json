@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "stance": {"type": "string", "enum": ["讨论", "支持", "保留意见", "阻断"]},
+    "text": {"type": "string"}
+  },
+  "required": ["stance", "text"],
+  "additionalProperties": false
+}

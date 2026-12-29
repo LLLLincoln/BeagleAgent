@@ -1,0 +1,105 @@
+.intro{max-width:900px;margin:0 auto;padding:30px}
+.hero.welcome{margin:0;width:100%;min-height:151px;padding:23px 25px;cursor:default}
+.welcome h1{font-size:27px;margin:7px 0 6px;letter-spacing:-.7px}
+.welcome p{font-size:13px;color:#486b5b}
+.intro .heroLabel{font-size:12px;letter-spacing:.25px}
+.intro .field{font-size:15px;margin-top:22px}
+.intro .field small{display:inline;margin-left:7px;color:#798680;font-size:12px;font-weight:400}
+.intro textarea{font-size:14px;line-height:1.75;padding:13px 15px;min-height:82px;font-weight:400;border-radius:12px}
+textarea::placeholder{color:#84918d}
+.intakeTeam{margin-top:22px}
+.teamPills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 21px}
+.memberPill,.modelRow,.person{justify-content:flex-start;text-align:left}
+.memberPill{padding:10px 9px;border-radius:11px;border:1px solid var(--line);gap:9px;line-height:1.4}
+.memberPill:hover,.modelRow:hover{background:var(--canvas);border-color:#a4cbbb}
+.memberPill small,.person small,.modelRow small{display:block;color:#73817f;font-size:11px;line-height:1.6}
+.modelRow b,.memberPill b,.person b{font-size:13px;font-weight:620}
+.modelRow{width:100%;gap:11px;line-height:1.45;padding:10px 0;border-radius:6px}
+.modelRow:first-of-type{margin-top:6px}
+.modelRow:last-child{padding-bottom:0}
+.modelRow small{font-size:11.5px;overflow-wrap:anywhere}
+.submitLine{border-top:1px solid var(--line);padding-top:19px;display:flex;align-items:center;gap:10px;color:#677a75;font-size:12px}
+.submitLine .primary{min-height:43px;padding:10px 19px;font-size:14px}
+.intro .footnote{margin-top:23px;text-align:center}
+.projectList{overflow-y:auto;max-height:30vh;flex:none}
+.projectList .truncate{text-align:left}
+.phase,.howRow,.compactLogo{align-items:center;gap:10px}
+.compactLogo{font-weight:700;letter-spacing:-.4px;font-size:15px}
+.compactLogo img{width:32px;height:32px}
+.howRow,.phase{display:flex;font-size:13px;margin:16px 0 0}
+.howRow{align-items:flex-start}
+.howRow>span,.phase>span:not(.avatar){font-size:11px;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--soft);border-radius:50%;flex:none;font-weight:600;color:#6c7873}
+.howRow>span,.phase.complete>span:not(.avatar){color:var(--green);background:var(--wash)}
+.howRow p{font-size:12px;color:#71817e;margin-top:3px;line-height:1.6}
+.phase{color:#73817d;margin:11px 0 0}
+.phase.complete{color:var(--green)}
+.phase.now{color:var(--ink);font-weight:600}
+.phase.now>span:not(.avatar){background:var(--green);color:white}
+.decision .block{margin-top:15px}
+.emptySide{padding:0 10px;line-height:1.7}
+.person .icon{color:#94a39d;width:12px}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:#364c46;margin:10px 0 16px}
+.box .prose{margin:10px 0 0}
+.pref{padding-top:16px}
+.prefGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:8px}
+.prefGrid select{min-width:0;border-radius:8px;border:1px solid #d3dfd8;background:#fff;color:var(--ink);padding:9px 8px;font-size:13px}
+.prefGrid select:disabled{background:#f1f5f3;color:#486258}
+.reviewTitle{margin:17px 0}
+.panel>h2{margin:21px 0 12px}
+.panel>.note,.dialogBody>.note{margin-bottom:13px}
+#pin{flex:none}
+#pin .hero{min-height:99px;padding-block:14px}
+#thread p{overflow-wrap:anywhere}
+.incoming{margin:14px 0;color:#45645b;font-size:13px}
+.incoming i{width:7px;height:7px;border-radius:50%;background:#289270;animation:pulse 1.5s ease infinite}
+@keyframes pulse{50%{opacity:.3}}
+#editable{line-height:1.8;min-height:35vh;font-weight:400}
+.chatHead .line{flex:none}
+.dialogBody .actions{flex-wrap:wrap}
+.reviewTitle+.box{margin-top:12px}
+@media (max-height:790px){
+ .intro{padding:20px 26px}
+ .hero.welcome{min-height:120px;padding:14px 21px}
+ .welcome h1{font-size:24px;margin:4px 0}
+ .intro .field,.intakeTeam{margin-top:15px}
+ .intro textarea{padding:9px 12px;line-height:1.55}
+ .teamPills{margin:8px 0 15px}
+ .submitLine{padding-top:13px}
+ .intro .footnote{margin-top:14px}
+ .howRow{margin-top:12px}
+ .modelRow{padding:7px 0}
+}
+@media(max-width:1170px){
+ .teamPills{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .memberPill{padding:6px 10px}
+ .memberPill small{display:inline;margin-left:6px}
+ .intro{padding:19px}
+}
+@media(max-width:730px){
+ .intro{padding:15px}
+ .hero.welcome{min-height:111px;padding:13px 16px}
+ .welcome h1{font-size:22px}
+ .welcome p{font-size:12px}
+ .welcome .heroCopy{max-width:91%}
+ .intro .field{font-size:14px;margin-top:13px}
+ .intro textarea{font-size:16px;line-height:1.5}
+ .submitLine{gap:7px}
+ .submitLine .primary{padding:8px 12px;font-size:13px}
+ .submitLine>span{font-size:11px}
+ .chatHead h1{font-size:18px}
+ .compactLogo{gap:5px}
+ #liveHead .primary{padding:6px 10px}
+ .memberPill{gap:6px}
+}
+@media(max-width:460px){
+ .submitLine{flex-wrap:wrap}
+ .submitLine .primary{width:100%;margin-top:4px}
+ .memberPill small{display:block;margin-left:0}
+ .intro .footnote{line-height:1.6}
+ .prefGrid{grid-template-columns:1.4fr 1fr;gap:5px}
+}
+@media(max-width:410px){
+ #top button.mode{font-size:11px;gap:5px}
+ #top .mode::after{display:none}
+ .compactLogo img{width:24px;height:24px}
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>BeagleAgent · 研究工作台</title>
+  <link rel="icon" href="/beagle.svg">
+  <link rel="stylesheet" href="/desk.css">
+  <script src="/desk.js" defer></script>
+</head>
+<body>
+  <header id="bar"></header>
+  <div id="body">
+    <aside id="nav" aria-label="工作区"></aside>
+    <div class="handle x" id="sideHandle" data-handle="side" role="separator" aria-label="侧栏宽度" aria-orientation="vertical" tabindex="0"></div>
+    <main>
+      <div id="banner" role="status"></div>
+      <div id="stage">
+        <section id="a" class="pane" aria-label="主面板"></section>
+        <div class="handle x" data-handle="width" role="separator" aria-label="左右分屏" aria-orientation="vertical" tabindex="0"></div>
+        <div id="right">
+          <section id="b" class="pane" aria-label="副面板"></section>
+          <div class="handle y" data-handle="height" role="separator" aria-label="上下分屏" aria-orientation="horizontal" tabindex="0"></div>
+          <section id="c" class="pane" aria-label="第三面板"></section>
+        </div>
+      </div>
+    </main>
+    <aside id="rail" aria-label="工具"></aside>
+  </div>
+  <footer id="status" role="status">正在连接本机工作台…</footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="alert" hidden></div>
+</body>
+</html>
