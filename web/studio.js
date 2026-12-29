@@ -277,6 +277,7 @@ function sourceButton(){
  return btn("history",count?"项目背景 · "+count:"导入 Codex 聊天","folder","small quiet")
 }
 function sourceDialog(){
+ if(state.demo)return settings()
  const rows=p?.sources||(!p?sourceDrafts:[])
  const canAdd=!p?.recovered&&(!p||(["chat","draft"].includes(p.stage)&&!p.queue.length&&!p.outbox?.length))&&rows.length<12
  popup("项目背景 · 本机 Codex",`
@@ -432,6 +433,7 @@ function localContinue(){
    actions(cancel(),btn(cloud?"forkCloud":"forkMemory","确认新建续聊","chat","primary")))
 }
 function driveDialog(){
+ if(state.demo)return settings()
  const d=state.drive
  if(!d)return
  if(state.standalone)return localDriveDialog(d)
@@ -491,6 +493,7 @@ async function connectDrive(){
  finally{busy=false}
 }
 function grantDialog(){
+ if(state.demo)return settings()
  const g=state.credits
  if(!g)return settings()
  const used=Math.min(100,g.amount?100*(g.estimated+g.reserved)/g.amount:0)
@@ -632,6 +635,7 @@ async function setNotices(enable){
  finally{busy=false}
 }
 function settings(){
+ if(state.demo)return popup("离线演示",'<p>当前展示一个固定的预测误差案例。发送一条普通消息，即可看到三位成员依次完成独立发言、回应与汇总。</p><p>成员、额度和回复均为模拟数据。这里不连接模型、服务器或云盘。退出后会清空本次演示。</p><p>要使用自己的模型，请退出演示并在启动器中选择「本机工作台」，或按使用说明从源码运行。</p>'+actions(cancel(),btn("shutdown","退出工作台","power","quiet")))
  const engines=Object.entries(state.info.server2||{})
  const head=state.credits?`<div class="service spread"><div><b>OpenAI API 额度</b><div class="hint">${state.credits.active?"优先使用赠额 · 不足时回到订阅":esc(state.credits.reason)+" · 使用订阅"}</div></div>${btn("grant",state.credits.configured?"管理额度":"填写 API Key","lock","secondary")}</div>
  ${state.drive?`<div class="service spread"><div><b>Google Drive</b><div class="hint">新建会话 · 含单聊、群聊和科研课题</div></div>${btn("drive",state.drive.state==="ready"&&!state.drive.problem?"查看目录":driveLabel(),"folder","secondary")}</div>`:""}
@@ -1016,7 +1020,7 @@ function bar(){
  ${state.drive&&(state.standalone||state.archive?.state!=="memory")?btn("drive",state.standalone&&state.drive.state==="off"?"恢复 / 备份":driveLabel(),"folder",state.drive.state==="ready"&&!state.drive.problem?"grantOn":""):""}<span class="statusExtra">· 不写本地日志</span></div>
  <div class="row">${p?`<span class="statusExtra">${status(p)}</span>`:""}
  ${btn("usage",p?p.calls+" 次调用":"用量","chart")}<span class="statusExtra metric">${(p?p.usage.input_tokens+p.usage.output_tokens:total).toLocaleString()} tokens</span>
- ${btn("grant",state.credits?.active?"赠额优先":"API 额度","lock",state.credits?.active?"grantOn":"")}</div>`
+ ${state.demo?btn("settings","演示说明","help"):btn("grant",state.credits?.active?"赠额优先":"API 额度","lock",state.credits?.active?"grantOn":"")}</div>`
 }
 function sidebar(){
  const tabs=[["projects","会话"],["people","通讯录"],["queue","待办"]]
@@ -1066,6 +1070,9 @@ function banner(){
  const b=$("banner")
  b.className="sessionBar";b.innerHTML=""
  if(offline){b.innerHTML="暂未连接工作台，正在重试…";return}
+ if(state.demo&&p?.id&&!p.queue.length&&!p.paused){
+   b.innerHTML='<span class="cut">离线演示 · 发送一句「请继续」即可查看独立发言、回应和汇总。回复与额度均为模拟数据。</span>'+btn("settings","演示说明","help","quiet small");return
+ }
  if(p?.recovered){
    b.innerHTML='<span class="cut">已恢复 · 只读 · 历史任务不会执行</span><div class="row">'+(p.sources?.length?btn("history","查看背景","folder","quiet small"):"")+btn("localContinue","在本机续聊","chat","primary small")+'</div>'
    return
@@ -1247,6 +1254,7 @@ function canSwitch(){
  return p&&!p.recovered&&state.model_discovery&&["chat","draft"].includes(p.stage)&&!p.queue.length&&!p.outbox?.length
 }
 function providerDialog(slot="-"){
+ if(state.demo)return settings()
  const labels=state.info.external?.labels||{}
  const items=Object.entries(labels).map(([key,label])=>'<div class="service spread"><b>'+esc(label)+'</b>'+btn("disconnectProvider:"+slot+":"+key,"断开","","quiet small")+'</div>').join("")
  popup("自定义模型服务",items+'<p>连接 Kimi、DeepSeek 等兼容 Chat Completions 的服务。地址和密钥仅留在本次 Windows 进程。退出后需重新连接。</p>'+

@@ -2,13 +2,45 @@
 
 # BeagleAgent
 
-**让多个 AI 成员围绕一个问题独立思考、互相质疑，再交给你审核。** 在浏览器中开一个群聊，给不同成员分配模型、职责和运行设备。可以只用一台电脑，也可以让自己的 Linux 服务器接手调度。
+**一个人也能主持一场多模型研究讨论。** 把同一个问题或一张图交给不同的 AI，先看各自的独立判断，再让它们互相质疑、整理分歧。你可以随时插话、暂停讨论，最终方案由你审核。
 
-[快速体验](#快速体验) · [真实模型](#接入真实模型) · [服务器和手机](docs/SERVER.md) · [备份与换机](docs/RECOVERY.md) · [隐私与费用](SECURITY.md) · [MIT](LICENSE)
+**[下载 Windows x64 单文件版](https://github.com/LLLLincoln/BeagleAgent/releases/latest/download/BeagleAgent-Windows-x64.exe)**　·　[发布说明和校验值](https://github.com/LLLLincoln/BeagleAgent/releases/latest)　·　[从源码启动](#从源码启动)　·　[MIT](LICENSE)
 
-**版本 0.9.2** · 主要界面为中文 · Python 标准库 · 自托管，单用户
+![离线演示中，左侧是成员和额度，中间是群聊，右侧分屏查看两位评审的观点](docs/demo.png)
+
+*图为内置离线演示，显示的是虚构数据。BeagleAgent 0.9.2 采用中文界面，支持单用户自托管。*
+
+| 你想怎样使用 | 从这里开始 |
+| --- | --- |
+| 在一台电脑上组织讨论 | [接入真实模型](#接入真实模型)，让同一个 CLI 扮演不同角色，或组合多个模型 |
+| 在电脑关机后继续推进任务 | [配置 Linux 服务器和手机续聊](docs/SERVER.md)，把独立运行的步骤分给服务器成员 |
+| 换设备后继续使用项目记忆 | [备份与恢复](docs/RECOVERY.md)，了解 Google Drive 和离线恢复 |
+| 了解哪些数据会离开电脑 | [隐私与费用](SECURITY.md)，了解模型调用、截图、授权和归档边界 |
 
 ## 快速体验
+
+### Windows 单文件版
+
+1. 下载 [BeagleAgent-Windows-x64.exe](https://github.com/LLLLincoln/BeagleAgent/releases/latest/download/BeagleAgent-Windows-x64.exe)，双击打开启动器。无需另装 Python，无需管理员权限。
+2. 选择 **离线演示**，浏览器会打开「预测误差」群聊。输入「请继续」，按 `Ctrl+Enter`，观察三位成员如何给出观点、回应分歧、汇总建议。演示使用固定剧本，无需账户、模型、服务器或 Google Drive。
+3. 关闭网页后，可在启动器里点 **重新打开工作台**。要结束进程，请点 **退出工作台**。再次启动时可以选 **本机工作台** 或 **连接服务器**。
+
+**EXE 包含 Windows 启动器和浏览器工作台。** 真实模型需要自行安装、登录对应的 CLI，或显式配置兼容接口。Windows 本机 CLI 调用还需 WSL 内存目录。服务器、手机配对、Drive 均按需配置。软件不附带模型、订阅额度或共享密钥。
+
+<details>
+<summary>检查下载文件的 SHA-256</summary>
+
+此版本未进行 Windows 代码签名，系统可能提示发布者未知。请从本仓库的 [Releases](https://github.com/LLLLincoln/BeagleAgent/releases) 下载，在文件所在目录打开 PowerShell 计算校验值。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\BeagleAgent-Windows-x64.exe
+```
+
+核对同一版本的 [SHA256SUMS.txt](https://github.com/LLLLincoln/BeagleAgent/releases/latest/download/SHA256SUMS.txt)。大小写不影响比较。校验值不一致时请勿运行。
+
+</details>
+
+### 从源码启动
 
 准备 Python 3.11 或更高版本。下文在 Windows PowerShell 中使用 `python`，如果系统只有 `py` 或 `python3`，相应替换即可。也可以在 GitHub 选择 **Code → Download ZIP**，解压后直接进入含 `beagleagent.py` 的目录。
 
@@ -36,7 +68,6 @@ Windows 是主要桌面环境。使用本机 CLI 时，先安装并登录你要�
 Windows 端的 CLI 调用需要 WSL 提供内存工作目录。先检查已有发行版，再把示例中的名称换成自己机器上的名称。
 
 ```powershell
-python --version
 wsl --list --quiet
 $env:BEAGLE_WSL_DISTRO = "Ubuntu-22.04"
 wsl --distribution $env:BEAGLE_WSL_DISTRO --exec /usr/bin/findmnt -n -T /dev/shm -o TARGET,FSTYPE
@@ -55,13 +86,17 @@ agy login --status
 
 ### 2. 启动本机工作台
 
+使用 EXE 时，双击后选 **本机工作台**。如果刚在 PowerShell 中设置了 `BEAGLE_WSL_DISTRO`，请在同一窗口运行 `.\BeagleAgent-Windows-x64.exe --local`，让程序继承该设置。已经启动工作台时无需重复执行源码命令。
+
+从源码启动时运行以下命令。
+
 ```powershell
 python -X utf8 -B beagleagent.py ui --local --port 8795 --open
 ```
 
 浏览器会打开 [本机工作台](http://127.0.0.1:8795/)。保持终端运行。`--local` 强制使用本机调度器。首次使用无需 SSH、Google Drive 或 API Key。
 
-**默认会话只在内存里。** 关闭浏览器后可以重新打开同一地址，退出 Python 进程会丢失还没备份的本机会话。希望保留记录时，请在新建会话前先[连接自己的 Drive](docs/RECOVERY.md)。
+**本机模式默认只在内存里保留会话。** 关闭网页后可以重新打开同一地址。退出工作台会清空还没备份的本机会话。希望保留记录时，请在新建会话前先[连接自己的 Drive](docs/RECOVERY.md)。单文件版运行时会临时解压程序组件，BeagleAgent 不在 Windows 写聊天日志。
 
 ### 3. 发起第一次协作
 
@@ -88,7 +123,7 @@ python -X utf8 -B beagleagent.py ui --local --port 8795 --open
 
 ### 4. 使用终端操作
 
-在工作台运行时，另开一个终端进入同一目录，端口与启动时保持一致。
+以下命令需要 Python 和源码。在工作台运行时，另开一个终端进入源码目录，端口与启动时保持一致。
 
 ```powershell
 python -X utf8 -B beagleagent.py status --port 8795
@@ -106,6 +141,8 @@ python -X utf8 -B beagleagent.py tui --port 8795
 
 | 现象 | 先检查什么 |
 | --- | --- |
+| 启动器报告端口占用 | 检查是否已开工作台。也可在 PowerShell 运行 `.\BeagleAgent-Windows-x64.exe --local --port 8895`，改用其他空闲端口 |
+| 想让模型回答自己的问题 | 退出离线演示，配置好自己的 CLI 或接口后选择「本机工作台」。演示中的回复和额度是模拟的 |
 | 没有可选模型 | 确认 CLI 可执行文件位于启动终端的 `PATH`、已用订阅登录、模型目录可读，再在设置里重新检测。只有 `codex.cmd` 时需要提供可用的 `codex.exe` |
 | 某个成员迟迟不回复 | 首轮要等所有成员完成。检查成员卡的设备、调用状态和暂停提示。某位成员出错时整组可能暂停。确认原因后再继续，重试可能消耗额度 |
 | 三位成员都回了却没有汇总 | 检查本轮是否显示“点名回复”。希望完整讨论时直接发普通文字 |
@@ -120,6 +157,19 @@ python -X utf8 -B -m unittest discover -q
 ```
 
 测试使用虚构数据和模拟服务，覆盖协作调度、单聊隔离、角色交接、截图、移动设备配对、审批和恢复。测试不验证真实供应商的计费、账户权限或特定 CLI 版本的兼容性。
+
+### 自行构建 Windows EXE
+
+在 Windows x64 的源码根目录使用带 Tk 的 64 位 Python 3.12。构建工具仅装在独立虚拟环境里。下面的检查会用空白用户目录运行生成的程序，验证本机和演示模式、资源加载、外部接口隔离、群聊流程和退出清理。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3 pillow==13.0.0 resvg-py==0.6.0
+.\.venv\Scripts\python.exe -I -B tools\build_windows.py
+.\.venv\Scripts\python.exe -I -B tools\check_windows.py .\build-windows\release\BeagleAgent-Windows-x64.exe
+```
+
+产物位于 `build-windows/release/`。发布时只需 EXE 与 `SHA256SUMS.txt`。构建时请使用干净的公开源码，保持私人配置、密钥和历史记录与构建环境分离。
 
 | 入口 | 作用 |
 | --- | --- |

@@ -87,6 +87,17 @@ restrict,command="$HOME/.local/bin/Beagle --stdio" ssh-ed25519 PUBLIC_KEY_DATA b
 ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes beagle-host beagle-status-v1
 $env:BEAGLE_SSH_HOST = "beagle-host"
 $env:BEAGLE_SERVER2 = "1"
+```
+
+使用 Windows 单文件版时，在 EXE 所在目录的同一 PowerShell 窗口中运行下面的命令。省略 `--server` 时，可在启动器中点「连接服务器」。EXE 只负责 Windows 端，不会自动安装或修改 Linux 服务。
+
+```powershell
+.\BeagleAgent-Windows-x64.exe --server
+```
+
+从源码连接时，在源码目录用同样的两个环境变量运行下面的命令。两种入口选一个即可。
+
+```powershell
 python -X utf8 -B beagleagent.py ui --port 8794 --open
 ```
 

@@ -7,6 +7,7 @@
 !/README.md
 !/SECURITY.md
 !/docs/*.md
+!/docs/demo.png
 !/*.py
 !/*.pyw
 !/beagleagent.ps1
@@ -32,6 +33,7 @@
 **/.claude/
 **/.gemini/
 **/node_modules/
+/build-windows/
 **/logs/
 **/backups/
 **/sessions/

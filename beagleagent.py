@@ -122,6 +122,14 @@ class Hub:
             self.db.close()
 
 
+def check_backups(room):
+    if getattr(room,"recovered",None) is not None:
+        lab.require(not room.drive.pending,"仍有未校验的云端备份，请等待上传成功后再退出。")
+    store=room.archive
+    lab.require(not store or (not store.info()["pending"] and store.state!="large"),
+                "仍有未确认的归档，请等待保存或恢复连接。")
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -216,13 +224,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200,self.server.room.check_key(msg))
             if self.path=="/drive":
                 return self.send(202,self.server.room.drive.connect(msg))
-            if msg.get("action")=="shutdown" and getattr(self.server.room,"recovered",None) is not None:
-                lab.require(not self.server.room.drive.pending,"仍有未校验的云端备份，请等待上传成功后再退出。")
+            if msg.get("action")=="shutdown":
+                check_backups(self.server.room)
             if self.path=="/talk":
                 if msg.get("action")=="shutdown":
                     lab.require(msg.get("rev")==self.server.room.version,"进度已变化，请重新确认退出。")
-                    store=self.server.room.archive
-                    lab.require(not store or (not store.info()["pending"] and store.state!="large"),"仍有未确认的归档，请等待保存或恢复连接。")
                     self.send(200,{"exiting":True})
                     return self.server.shutdown()
                 return self.send(200,self.server.room.perform(msg))
@@ -248,38 +254,52 @@ class WebServer(ThreadingHTTPServer):
                 print("请求未完成，请核对项目状态。",file=sys.stderr)
 
 
-def serve(port,key="",open_ui=False,standalone=False):
+def serve(port,key="",open_ui=False,standalone=False,*,demo=False,on_ready=None):
     import host_config
-    resident=not standalone and host_config.remote_enabled()
+    resident=not demo and not standalone and host_config.remote_enabled()
     if resident:
         host_config.alias()
         if os.name!="nt" or not host_config.KEY.is_file():
             raise ValueError("远程模式需要 Windows OpenSSH 和专用私钥，请参阅 docs/SERVER.md。")
-    server=WebServer(("127.0.0.1",port),Handler)
-    server.key=key
+    handler=Handler
+    if demo:
+        from tools.preview09 import DesktopPreview,Sample
+        handler=DesktopPreview
+    with WebServer(("127.0.0.1",port),handler) as server:
+        server.key=key
+        address=f"http://127.0.0.1:{server.server_port}/"
+        if demo:
+            server.room=Sample()
+            address+="#chat/"+server.room.current
+        elif resident:
+            from windows07 import Bridge
+            server.room=Bridge(address)
+        else:
+            from local_workspace import Standalone
+            server.room=Standalone()
+        try:
+            run_server(server,address,open_ui,on_ready)
+        finally:
+            server.room.close()
+
+
+def run_server(server,address,open_ui,on_ready):
     server.hub=Hub()
-    address=f"http://127.0.0.1:{server.server_port}/"
-    if resident:
-        from windows07 import Bridge
-        server.room=Bridge(address)
-    else:
-        from local_workspace import Standalone
-        server.room=Standalone()
     worker=threading.Thread(target=server.hub.run,daemon=True)
     worker.start()
-    if sys.stdout:
-        print(f"BeagleAgent 0.9.2  ->  {address}   (Ctrl+C to stop)",flush=True)
-    if open_ui:
-        threading.Thread(target=webbrowser.open,args=(address,),daemon=True).start()
     try:
+        if sys.stdout:
+            print(f"BeagleAgent 0.9.2  ->  {address}   (Ctrl+C to stop)",flush=True)
+        if on_ready:
+            on_ready(server,address)
+        if open_ui:
+            threading.Thread(target=webbrowser.open,args=(address,),daemon=True).start()
         server.serve_forever(poll_interval=.1)
     except KeyboardInterrupt:
         pass
     finally:
         server.hub.stopped.set()
         worker.join()
-        server.server_close()
-        server.room.close()
         server.hub.close()
 
 
